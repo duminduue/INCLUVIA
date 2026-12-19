@@ -1,0 +1,26 @@
+services:
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+
+  api:
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    env_file:
+      - ./apps/api/.env
+    environment:
+      AI_SERVICE_URL: http://ai:8000
+      DB_HOST: host.docker.internal
+
+  ai:
+    build:
+      context: ./apps/ai
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
