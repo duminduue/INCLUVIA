@@ -1,74 +1,107 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 
+const API = "http://localhost:5000";
+
 function App() {
   const [apiStatus, setApiStatus] = useState("Checking...");
   const [databaseStatus, setDatabaseStatus] = useState("—");
+  const [mode, setMode] = useState("register");
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [user, setUser] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("incluvia_user") || "null"); } catch { return null; }
+  });
 
   useEffect(() => {
-    fetch("http://localhost:5000/health")
-      .then((response) => {
-        if (!response.ok) throw new Error("API request failed");
-        return response.json();
-      })
-      .then((data) => {
-        setApiStatus(data.status === "healthy" ? "Connected" : "Unhealthy");
-        setDatabaseStatus(data.database || "Unknown");
-      })
-      .catch(() => {
-        setApiStatus("Offline");
-        setDatabaseStatus("Unavailable");
-      });
+    fetch(`${API}/health`)
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then((data) => { setApiStatus(data.status === "healthy" ? "Connected" : "Unhealthy"); setDatabaseStatus(data.database || "Unknown"); })
+      .catch(() => { setApiStatus("Offline"); setDatabaseStatus("Unavailable"); });
   }, []);
+
+  async function submitAuth(event) {
+    event.preventDefault();
+    setBusy(true);
+    setNotice("");
+    try {
+      const endpoint = mode === "register" ? "/api/auth/register" : "/api/auth/login";
+      const body = mode === "register" ? { fullName, email, password } : { email, password };
+      const response = await fetch(`${API}${endpoint}`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Authentication failed.");
+      localStorage.setItem("incluvia_token", data.token);
+      localStorage.setItem("incluvia_user", JSON.stringify(data.user));
+      setUser(data.user);
+      setPassword("");
+      setNotice(data.message || "Success!");
+    } catch (error) {
+      setNotice(error.message || "Could not connect to the API.");
+    } finally { setBusy(false); }
+  }
+
+  function logout() {
+    localStorage.removeItem("incluvia_token");
+    localStorage.removeItem("incluvia_user");
+    setUser(null);
+    setNotice("You have signed out.");
+  }
 
   return (
     <div className="app">
       <header className="header">
-        <h2>INCLUVIA</h2>
-        <span>Inclusive Learning Ecosystem</span>
+        <div><h2>INCLUVIA</h2><span>Inclusive Learning Ecosystem</span></div>
+        <span className="connection">API: {apiStatus} · DB: {databaseStatus}</span>
       </header>
-
       <main className="hero">
         <p className="tagline">Learning Without Barriers</p>
-        <h1>
-          Intelligence for
-          <br />
-          Every Learner.
-        </h1>
-        <p className="description">
-          An inclusive, accessible and intelligent learning
-          platform designed to empower every learner.
-        </p>
+        <h1>Intelligence for<br />Every Learner.</h1>
+        <p className="description">An inclusive, accessible and intelligent learning platform designed to empower every learner.</p>
         <div className="actions">
-          <button>Get Started</button>
-          <button className="secondary">Explore Platform</button>
+          <button onClick={() => { setMode("register"); document.getElementById("auth")?.scrollIntoView({ behavior: "smooth" }); }}>Get Started</button>
+          <button className="secondary" onClick={() => document.getElementById("features")?.scrollIntoView({ behavior: "smooth" })}>Explore Platform</button>
         </div>
       </main>
 
-      <section className="features">
-        <div>
-          <h3>Inclusive Learning</h3>
-          <p>Accessible education for learners of all abilities.</p>
-        </div>
-        <div>
-          <h3>AI-Powered Learning</h3>
-          <p>Intelligent learning assistance and personalization.</p>
-        </div>
-        <div>
-          <h3>Multilingual Support</h3>
-          <p>Learning experiences in Sinhala, Tamil and English.</p>
-        </div>
+      <section className="auth-panel" id="auth">
+        {user ? (
+          <div className="welcome">
+            <p className="tagline">Your INCLUVIA account</p>
+            <h2>Welcome, {user.full_name}!</h2>
+            <p>{user.email} · Role: {user.role}</p>
+            <button onClick={logout}>Sign out</button>
+          </div>
+        ) : (
+          <>
+            <div className="auth-tabs">
+              <button className={mode === "register" ? "tab active" : "tab"} onClick={() => { setMode("register"); setNotice(""); }}>Create account</button>
+              <button className={mode === "login" ? "tab active" : "tab"} onClick={() => { setMode("login"); setNotice(""); }}>Sign in</button>
+            </div>
+            <h2>{mode === "register" ? "Join INCLUVIA" : "Welcome back"}</h2>
+            <p className="auth-subtitle">{mode === "register" ? "Create your learner account to get started." : "Sign in to your account."}</p>
+            <form onSubmit={submitAuth}>
+              {mode === "register" && <label>Full name<input autoComplete="name" value={fullName} onChange={(e) => setFullName(e.target.value)} minLength="2" maxLength="100" required /></label>}
+              <label>Email address<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required /></label>
+              <label>Password<input type="password" autoComplete={mode === "register" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} minLength="8" maxLength="72" required /></label>
+              <button type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "register" ? "Create account" : "Sign in"}</button>
+            </form>
+            {notice && <p className="notice" role="status">{notice}</p>}
+          </>
+        )}
       </section>
 
-      <section className="api-status" aria-live="polite">
-        <h3>System Connection</h3>
-        <p>Backend API: <strong>{apiStatus}</strong></p>
-        <p>PostgreSQL: <strong>{databaseStatus}</strong></p>
+      <section className="features" id="features">
+        <div><h3>Inclusive Learning</h3><p>Accessible education for learners of all abilities.</p></div>
+        <div><h3>AI-Powered Learning</h3><p>Intelligent learning assistance and personalization.</p></div>
+        <div><h3>Multilingual Support</h3><p>Learning experiences in Sinhala, Tamil and English.</p></div>
       </section>
-
       <footer>INCLUVIA © 2026 | Learning Without Barriers</footer>
     </div>
   );
 }
-
 export default App;
