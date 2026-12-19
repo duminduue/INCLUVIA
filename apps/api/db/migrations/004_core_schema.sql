@@ -1,8 +1,7 @@
 -- INCLUVIA Stage 04: core PostgreSQL schema
--- Requires PostgreSQL with pgcrypto and pgvector installed.
+-- Core LMS schema; pgvector is installed separately in the optional AI migration.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
-CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS institutions (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -185,7 +184,7 @@ CREATE TABLE IF NOT EXISTS ai_messages (
 CREATE TABLE IF NOT EXISTS document_chunks (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), institution_id UUID NOT NULL REFERENCES institutions(id) ON DELETE CASCADE,
  material_id UUID REFERENCES learning_materials(id) ON DELETE CASCADE, chunk_index INTEGER NOT NULL, content TEXT NOT NULL,
- metadata JSONB NOT NULL DEFAULT '{}'::jsonb, embedding VECTOR(1536), created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+ metadata JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
  UNIQUE(material_id,chunk_index)
 );
 CREATE TABLE IF NOT EXISTS analytics_events (
@@ -244,7 +243,6 @@ CREATE INDEX IF NOT EXISTS idx_attempts_tenant_user ON exam_attempts(institution
 CREATE INDEX IF NOT EXISTS idx_notifications_user_unread ON notifications(user_id,created_at) WHERE read_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_ai_conversations_user ON ai_conversations(user_id,updated_at);
 CREATE INDEX IF NOT EXISTS idx_chunks_tenant_material ON document_chunks(institution_id,material_id);
-CREATE INDEX IF NOT EXISTS idx_chunks_embedding ON document_chunks USING hnsw (embedding vector_cosine_ops) WHERE embedding IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_analytics_tenant_time ON analytics_events(institution_id,occurred_at);
 CREATE INDEX IF NOT EXISTS idx_iot_telemetry_device_time ON iot_telemetry(device_id,recorded_at DESC);
 CREATE INDEX IF NOT EXISTS idx_audit_tenant_time ON audit_logs(institution_id,occurred_at DESC);
