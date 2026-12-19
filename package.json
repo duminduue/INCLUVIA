@@ -1,0 +1,25 @@
+{
+  "name": "incluvia",
+  "version": "1.0.0",
+  "description": "**Tagline:** Learning Without Barriers. Intelligence for Every Learner.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/duminduue/INCLUVIA.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/duminduue/INCLUVIA/issues"
+  },
+  "homepage": "https://github.com/duminduue/INCLUVIA#readme"
+}
