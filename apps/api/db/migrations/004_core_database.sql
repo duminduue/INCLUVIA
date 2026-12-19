@@ -277,7 +277,6 @@ CREATE TABLE IF NOT EXISTS document_chunks (
   chunk_index INTEGER NOT NULL,
   content TEXT NOT NULL,
   language VARCHAR(10) NOT NULL DEFAULT 'en',
-  embedding VECTOR(1536),
   metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (material_id,chunk_index)
