@@ -416,7 +416,6 @@ CREATE INDEX IF NOT EXISTS idx_consents_user_type ON consent_records(user_id,con
 CREATE INDEX IF NOT EXISTS idx_audit_institution_time ON audit_logs(institution_id,created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_iot_readings_device_time ON iot_readings(device_id,recorded_at DESC);
 CREATE INDEX IF NOT EXISTS idx_monitoring_institution_time ON monitoring_events(institution_id,occurred_at DESC);
-CREATE INDEX IF NOT EXISTS idx_document_chunks_embedding ON document_chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists=100);
 
 -- Tenant RLS: set app.institution_id per request/transaction; policies deny access when unset.
 DO $$
