@@ -8,9 +8,14 @@
     "dev": "node --watch server.js",
     "db:init": "node scripts/migrate.js",
     "db:migrate": "node scripts/migrate.js",
-    "db:seed": "node scripts/seed-db.js"
+    "db:seed": "node scripts/seed-db.js",
+    "db:verify": "node scripts/verify-db.js"
   },
-  "keywords": ["incluvia", "inclusive-learning", "lms"],
+  "keywords": [
+    "incluvia",
+    "inclusive-learning",
+    "lms"
+  ],
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
