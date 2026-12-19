@@ -114,7 +114,7 @@ CREATE TABLE IF NOT EXISTS learning_materials (
  mime_type VARCHAR(120), language VARCHAR(10) DEFAULT 'en', accessibility_metadata JSONB NOT NULL DEFAULT '{}'::jsonb,
  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
  FOREIGN KEY(course_id,institution_id) REFERENCES courses(id,institution_id) ON DELETE CASCADE,
- FOREIGN KEY(lesson_id,institution_id) REFERENCES lessons(id,institution_id) ON DELETE SET NULL
+ FOREIGN KEY(lesson_id,institution_id) REFERENCES lessons(id,institution_id) ON DELETE CASCADE
 );
 CREATE TABLE IF NOT EXISTS assignments (
  id UUID PRIMARY KEY DEFAULT gen_random_uuid(), institution_id UUID NOT NULL REFERENCES institutions(id) ON DELETE CASCADE,
@@ -258,7 +258,7 @@ BEGIN
  LOOP
   EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY',t);
   EXECUTE format('DROP POLICY IF EXISTS tenant_isolation ON %I',t);
-  EXECUTE format('CREATE POLICY tenant_isolation ON %I USING (institution_id IS NULL OR institution_id = NULLIF(current_setting(''app.current_institution'', true), '''')::uuid) WITH CHECK (institution_id IS NULL OR institution_id = NULLIF(current_setting(''app.current_institution'', true), '''')::uuid)',t);
+  EXECUTE format('CREATE POLICY tenant_isolation ON %I USING (institution_id = NULLIF(current_setting(''app.current_institution'', true), '''')::uuid) WITH CHECK (institution_id = NULLIF(current_setting(''app.current_institution'', true), '''')::uuid)',t);
  END LOOP;
 END $$;
 COMMIT;
