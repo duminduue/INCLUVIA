@@ -1,8 +1,7 @@
 -- INCLUVIA Stage 04: relational database foundation
--- PostgreSQL 16+ recommended. pgcrypto supports UUID generation; vector enables semantic retrieval.
+-- PostgreSQL 16+ recommended. pgcrypto supports UUID generation. pgvector is enabled separately for AI retrieval.
 BEGIN;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
-CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS institutions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
