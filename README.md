@@ -25,22 +25,39 @@ LMS courses/materials/assignments/assessments; accessibility engine; AI learning
 React + Vite | React Native + Expo | Node.js + Express | Python + FastAPI | PostgreSQL + pgvector | Docker
 Languages planned: Sinhala, Tamil and English.
 
-## Local Development — Stage 03
-1. Copy apps/api/.env.example to apps/api/.env and configure local database password plus a private random JWT secret (32+ chars). Never commit .env.
-2. Pull latest develop branch.
-3. Start services: docker compose up -d --build
-4. Initialize schema once: docker compose exec api npm run db:init
-5. Web: http://localhost:5173 | API health: http://localhost:5000/health | AI health: http://localhost:8000/health
-6. Combined dependency status: http://localhost:5000/api/system/status
+## Local Development — Stages 03–04
+1. Copy `apps/api/.env.example` to `apps/api/.env` and configure your local database password plus a private random JWT secret (32+ chars). Never commit `.env`.
+2. Pull latest `develop` branch.
+3. Start services: `docker compose up -d --build`
+4. Apply versioned schema migrations: `docker compose exec api npm run db:migrate`
+5. Insert safe, repeatable role/permission/accessibility seed data: `docker compose exec api npm run db:seed`
+6. Web: http://localhost:5173 | API health: http://localhost:5000/health | AI health: http://localhost:8000/health
+7. Combined dependency status: http://localhost:5000/api/system/status
+
+## Stage 04 database foundation
+- PostgreSQL extensions: `pgcrypto` and `vector` (pgvector).
+- Institution, user profile, role, permission and membership models.
+- Authentication sessions and password-reset token storage.
+- Accessibility preferences and feature catalog.
+- Courses, enrollments, lessons, learning materials, assignments, submissions.
+- Exams, questions, attempts, answers and grades.
+- Notifications, AI conversations/messages and embedding-ready document chunks.
+- Analytics, recommendations, consent records, audit logs, IoT devices/telemetry and monitoring events.
+- Tenant-aware foreign keys, unique constraints and query indexes.
+- Row-level security policies on institution-owned tables; API database transactions must set `app.current_institution` to the authorized tenant UUID before accessing tenant data.
+- Migration history stored in `schema_migrations`; migration files run in lexical order and are recorded after success.
+- Seed script is idempotent and safe to re-run.
+
+## Important PostgreSQL setup note
+The PostgreSQL server must have the pgvector extension installed before applying the migration. `CREATE EXTENSION vector` enables it in the database but cannot install the extension package on the server. If the migration reports that `vector` is unavailable, install a pgvector build compatible with your PostgreSQL installation and retry.
 
 ## Implemented foundation
 - Docker Compose frontend, backend and AI services.
-- PostgreSQL connection and initial users schema.
-- Registration/login with bcrypt and JWT.
-- Protected profile endpoint GET /api/auth/me.
-- API/database/AI status endpoint GET /api/system/status.
+- PostgreSQL connection and versioned Stage 04 database schema.
+- Registration/login with bcrypt and JWT; protected profile endpoint.
+- API/database/AI status endpoint.
 - JSON request logging, centralized error handling, startup logs and graceful shutdown.
 
-LMS, accessibility, AI learning, mobile, IoT and robotics features remain roadmap goals to be implemented progressively.
+LMS workflows, accessibility, AI learning, mobile, IoT and robotics application features remain to be implemented progressively.
 
 **INCLUVIA — Learning Without Barriers. Intelligence for Every Learner.**
