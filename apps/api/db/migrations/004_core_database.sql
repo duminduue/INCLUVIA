@@ -389,6 +389,9 @@ WHERE (r.code='learner' AND p.code IN ('profile.read','profile.update','accessib
  OR (r.code='platform_admin' AND p.code IN ('profile.read','profile.update','platform.manage','institution.manage','course.manage','assignment.grade','exam.manage','analytics.read','accessibility.manage'))
 ON CONFLICT DO NOTHING;
 
+-- Ensure the Stage 03 users table has the role foreign-key column before backfill.
+ALTER TABLE users ADD COLUMN IF NOT EXISTS role_id UUID REFERENCES roles(id) ON DELETE RESTRICT;
+
 -- Backfill role_id for accounts created in Stage 03.
 UPDATE users u SET role_id=r.id FROM roles r WHERE r.code=u.role AND u.role_id IS NULL;
 
